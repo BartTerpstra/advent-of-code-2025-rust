@@ -83,8 +83,8 @@ struct State{
     found_fft:bool,
     found_dac:bool,
 }
-fn burrow3<'a>(graph: &HashMap<&'a str, Vec<&'a str>>, found: &mut HashMap<&'a str, State>, position:&str, mut depth: usize, mut branch_count:usize, mut found_fft:bool, mut found_dac:bool,) -> usize{
-    println!("state: {}-{}-{}-{}-{}-{:?}", position, depth, branch_count, found_fft, found_dac,found);
+fn burrow3<'a>(graph: &HashMap<&'a str, Vec<&'a str>>, found: &mut HashMap<&'a str, State>, position:&'a str, mut branch_count:usize, mut found_fft:bool, mut found_dac:bool,) -> usize{
+    println!("state: {}-{}-{}-{}-{:?}", position, branch_count, found_fft, found_dac,found);
 
     if position.eq("out") {
         branch_count+=1;
@@ -98,33 +98,21 @@ fn burrow3<'a>(graph: &HashMap<&'a str, Vec<&'a str>>, found: &mut HashMap<&'a s
         found_dac = true;
     }
 
-    // if depth > 999{return 0;}
-    //
-    // depth +=1;
     let branches = graph.get(position).unwrap();
     for branch in branches {
         if found.contains_key(branch){
             let state =found.get(branch).unwrap();
-            let addition = branch_count.overflowing_add(state.count);
-            if addition.1 {
-                println!("overflowed");
-            }
-            branch_count=addition.0;
+
+            branch_count=state.count;
             found_fft = found_fft || state.found_fft;
             found_dac = found_dac || state.found_dac;
+
             continue;
         }
-
-        let val = burrow3(graph, found, branch,depth,branch_count, found_fft, found_dac);
-        if val > branch_count {
-            branch_count = val;
-        }
-
-        if !(*branch).eq("out") {
-            found.insert(branch, State{count:val, found_fft, found_dac});
-        }
+        branch_count = burrow3(graph, found, branch, branch_count, found_fft, found_dac);
     }
 
+    found.insert(position, State{count:branch_count, found_fft, found_dac});
     branch_count
 }
 
@@ -147,13 +135,13 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     //an option could be to reverse the graph, but that should have similar complexity unless a graph was designed to be faster in reverse.
     let mother = as_graph(_input);
 
-    let answer = burrow3(&mother, &mut HashMap::with_capacity(mother.len()), "svr", 0, 0, false, false);
+    let answer = burrow3(&mother, &mut HashMap::with_capacity(mother.len()), "svr", 0, false, false);
 
 
     //every loop must be counted once and only once as a new branch
     //lets retry the original approach with cache
 
-    //not 54
+    //not 54 too low
     //not 1944
     //148806
     Ok(answer)
