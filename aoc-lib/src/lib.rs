@@ -4,6 +4,7 @@ pub mod utils;
 // Example: pub mod year2024;
 pub mod year2024;
 pub mod year2025;
+mod year2026;
 
 use anyhow::Result;
 
