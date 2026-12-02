@@ -40,8 +40,25 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 2
-    Ok(0)
+    //assert sane data
+    let ids:Vec<u16> = _input.trim().lines().map(|x|->u16{u16::from_str(x).unwrap()}).collect();
+    //assert max lines = u16 size
+    let mut frequency_map: HashMap<u16, u16> = HashMap::new();
+    for id in ids{
+        *frequency_map.entry(id).or_insert(0) += 1;
+    }
+
+    //assert min 3 different ids
+    let max1= *frequency_map.iter().max_by(|x, y| y.1.cmp(x.1)).unwrap().0;
+    frequency_map.remove(&max1);
+    let max2= *frequency_map.iter().max_by(|x, y| y.1.cmp(x.1)).unwrap().0;
+    frequency_map.remove(&max2);
+    let max3= *frequency_map.iter().max_by(|x, y| y.1.cmp(x.1)).unwrap().0;
+    frequency_map.remove(&max3);
+
+    println!("{}, {}, {}", max1, max2, max3);
+    let bottom_3:u64 = max1 as u64 *max2 as u64 *max3 as u64;
+    Ok(bottom_3)
 }
 
 #[cfg(test)]
@@ -79,6 +96,6 @@ mod tests {
     #[test]
     fn test_part2() {
         let result = solve_part2(EXAMPLE).unwrap();
-        assert_eq!(result.to_string(), "0");
+        assert_eq!(result.to_string(), "193050");
     }
 }
