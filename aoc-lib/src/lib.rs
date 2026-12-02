@@ -25,6 +25,7 @@ impl SolutionRegistry {
         match year {
             2024 => Self::get_year_solver(year2024::DAYS, day),
             2025 => Self::get_year_solver(year2025::DAYS, day),
+            2026 => Self::get_year_solver(year2026::DAYS, day),
             _ => None,
         }
     }
