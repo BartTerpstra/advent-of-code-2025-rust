@@ -28,7 +28,7 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "";
+    const EXAMPLE: &str = "roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv";
 
     #[test]
     fn test_part1() {
