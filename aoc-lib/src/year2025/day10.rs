@@ -99,11 +99,16 @@ fn as_machines(file:&str)->Vec<Machine>{
     result
 }
 
+//todo this approach is probably not possible because the numbers are too interdependant.
+//instead, create an array with every possibility and sort with custom compare function
+//value simplicity over speed in this.
 fn as_binaryarray(i:u8, noButtons:usize)->BinaryArray{
     let mut results = vec![false;noButtons];
     //root is how many digits to place.
+
     //the count mod noButtons is where to place them?
     //well, kind of, but not really.
+
     //the sequence is very similar to https://oeis.org/A359941
 
 
