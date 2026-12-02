@@ -14,9 +14,31 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
+fn distance_with_mod(landscape: &Vec<char>, mut index:usize, target:char)->(usize,u8){
+    //assert target exists in landscape
+    let mut travel = 0;
+    loop {
+        index += 1;
+        travel += 1;
+        if index >= landscape.len() {
+            index = 0;
+        }
+        if landscape[index] == target {
+            return (index, travel);
+        }
+    }
+}
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 1
-    Ok(0)
+    let landscape:Vec<char> = "roygbv".chars().collect();
+    let program: Vec<char> = _input.trim().chars().collect();
+    let mut total_distance:u128 = 0;
+    let mut index = 0;
+    for target in program {
+        let step = distance_with_mod(&landscape,index,target);
+        index = step.0;
+        total_distance+=step.1 as u128
+    }
+    Ok(total_distance)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
@@ -28,12 +50,12 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv";
+    const EXAMPLE: &str = "obbvb";
 
     #[test]
     fn test_part1() {
         let result = solve_part1(EXAMPLE).unwrap();
-        assert_eq!(result.to_string(), "0");
+        assert_eq!(result.to_string(), "16");
     }
 
     #[test]
