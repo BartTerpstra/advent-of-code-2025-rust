@@ -38,9 +38,7 @@ fn backspace(x:u128)->u128{
 }
 
 fn oct(x:u128)->u128{
-    println!("{}", x);
     let string = format!("{x:o}");
-    println!("{}", string);
     let oct = u128::from_str(&*string).unwrap();
     oct
 }
@@ -61,7 +59,19 @@ fn as_instructions(text:&str)->Vec<instruction>{
             if to == from { instructions.push(|x| -> u128{ x }) ;continue}
             instructions.push(
             match from {
+                "0" => match to {
+                    "1" => |x: u128| -> u128{ replace(x, "0", "1")},
+                    "2" => |x: u128| -> u128{ replace(x, "0", "2")},
+                    "3" => |x: u128| -> u128{ replace(x, "0", "3")},
+                    "4" => |x: u128| -> u128{ replace(x, "0", "4")},
+                    "5" => |x: u128| -> u128{ replace(x, "0", "5")},
+                    "6" => |x: u128| -> u128{ replace(x, "0", "6")},
+                    "7" => |x: u128| -> u128{ replace(x, "0", "7")},
+                    "8" => |x: u128| -> u128{ replace(x, "0", "8")},
+                    _ => |x: u128| -> u128{ replace(x, "0", "9")},
+                },
                 "1" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "1", "0")},
                     "2" => |x: u128| -> u128{ replace(x, "1", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "1", "3")},
                     "4" => |x: u128| -> u128{ replace(x, "1", "4")},
@@ -72,6 +82,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "1", "9")},
                 },
                 "2" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "2", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "2", "1")},
                     "3" => |x: u128| -> u128{ replace(x, "2", "3")},
                     "4" => |x: u128| -> u128{ replace(x, "2", "4")},
@@ -82,6 +93,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "2", "9")},
                 },
                 "3" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "3", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "3", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "3", "2")},
                     "4" => |x: u128| -> u128{ replace(x, "3", "4")},
@@ -92,6 +104,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "3", "9")},
                 },
                 "4" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "4", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "4", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "4", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "4", "3")},
@@ -102,6 +115,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "4", "9")},
                 },
                 "5" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "5", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "5", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "5", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "5", "3")},
@@ -112,6 +126,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "5", "9")},
                 },
                 "6" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "6", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "6", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "6", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "6", "3")},
@@ -122,6 +137,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "6", "9")},
                 },
                 "7" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "7", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "7", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "7", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "7", "3")},
@@ -132,6 +148,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "7", "9")},
                 },
                 "8" => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "8", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "8", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "8", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "8", "3")},
@@ -142,6 +159,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
                     _ => |x: u128| -> u128{ replace(x, "8", "9")},
                 },
                 _ => match to {
+                    "0" => |x: u128| -> u128{ replace(x, "9", "0")},
                     "1" => |x: u128| -> u128{ replace(x, "9", "1")},
                     "2" => |x: u128| -> u128{ replace(x, "9", "2")},
                     "3" => |x: u128| -> u128{ replace(x, "9", "3")},
@@ -229,6 +247,7 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
         }
     }
 
+    //7039 is too low
     let sum:u128 = found.iter().sum();
     Ok(sum)
 }
