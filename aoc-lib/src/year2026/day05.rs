@@ -251,8 +251,37 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 2
-    Ok(0)
+    let instructions = as_instructions(_input);
+
+    //depth first exploration with max depth 3 into a hashset of size ~9!
+    let mut found: HashSet<u128> = HashSet::with_capacity(10000);
+
+    let mut found_something = true;
+    let mut head = [0];
+    let mut trail:Vec<u128> = Vec::with_capacity(100);
+
+    trail.push(0);
+
+    while found_something{
+        found_something = false;
+        let head = trail;
+        trail = Vec::with_capacity(100);
+
+        for x in head {
+            for instr in &instructions {
+                let candidate = instr(x);
+                if candidate > 9999 {continue} //can not affect display
+
+                if found.insert(candidate){
+                    found_something = true;
+                    trail.push(candidate);
+                }
+            }
+        }
+    }
+
+    let sum:u128 = found.iter().sum();
+    Ok(sum)
 }
 
 #[cfg(test)]
@@ -270,6 +299,6 @@ mod tests {
     #[test]
     fn test_part2() {
         let result = solve_part2(EXAMPLE).unwrap();
-        assert_eq!(result.to_string(), "0");
+        assert_eq!(result.to_string(), "35332647");
     }
 }
