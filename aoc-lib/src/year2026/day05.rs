@@ -173,7 +173,7 @@ fn as_instructions(text:&str)->Vec<instruction>{
             continue;
         }
         if x.len() == 3{
-            let num = &x[2..=2];
+            let num = &x[1..=1];
             instructions.push(
               match num{
                   "1" => |x:u128|->u128{append(x, "1")},
@@ -223,8 +223,6 @@ fn as_instructions(text:&str)->Vec<instruction>{
 }
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     let instructions = as_instructions(_input);
-
-    println!("{:?}", instructions);
     //naive:
     //for every instruction
     //do, add
