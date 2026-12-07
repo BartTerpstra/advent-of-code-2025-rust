@@ -26,7 +26,6 @@ fn naive_square_count(forest: &Forest)->u64{
             //for every pixel, shoot horizontal ray
                 //for every pixel, check if it hits origin.
                     //if hit, +1.
-    //remove pixel from grid
 
     let height = forest.len();
     let width = forest[0].len(); //assert every line in forest is equal length
@@ -54,6 +53,43 @@ fn naive_square_count(forest: &Forest)->u64{
     }
     count
 }
+
+fn naive_tilt_square_count(forest: &Forest)->u64{
+    //assert standard graphics conventions.
+    //top left is 0,0. up is north. y is vertical, x is horizontal.
+
+    //Attempt #1:
+    //redo the naive attempt, but instead of length constraint, use "move" constraint, not unlike a horse move.
+    //SW constraint that prevented duplicate in previous problem is transfered in SW with responsibility for angles from the horizon west to the vertical line south, exclusive.
+    //exclusivity means: if on the same line exactly, we must be the top pixel.
+
+    let height = forest.len();
+    let width = forest[0].len(); //assert every line in forest is equal length
+
+    let mut count = 0;
+    //for every tree
+    for y in 0..height{
+        for x in 0..width{
+            if !forest[y][x] {continue} //if not a tree, skip
+            //for every tree in own row east.
+            for x2 in (x+1)..width{
+                if !forest[y][x2] {continue}
+                let length = x2-x;
+                //for every tree below a tree that was east
+                let y2=y+length;
+                if (y2 >= height) {continue};
+                if !forest[y2][x2] {continue}
+                //given that the 3 different checks did not skip and this succeeds, we found a square
+                if forest[y2][x]{
+                    count+=1;
+                    //println!("{},{},{},{}",y,x,y2,x2);
+                }
+            }
+        }
+    }
+    count
+}
+
 
 fn as_forest(input: &str) -> Forest{
     let lines: Vec<_> = input.trim().lines().collect();
