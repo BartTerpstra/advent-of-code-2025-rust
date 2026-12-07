@@ -15,6 +15,19 @@ pub fn solve() -> Result<()> {
 }
 
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
+    // constraint solving with character repetition, smells like there should be a very clever traditional compsci answer here.
+
+    //naive solution:
+    //for every non-? character, create constraint "[A] must appear at index [B]"
+    //if no constraints, answer is 1, ship it.
+    //if 1 constraint, answer is 1, ship it.
+    //floor is equal to character kinds
+    //for floor..MAX, check if length can be achieved.
+    //every constraint can only be satisfied 1 way given the length, calculate what the constraint needs.
+    //desired index % length = constraint index.
+    //if all unique, satisfied, ship it
+    //if not, continue.
+
     // TODO: Implement part 1
     Ok(0)
 }
