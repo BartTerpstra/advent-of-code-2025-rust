@@ -14,15 +14,79 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
-fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
+type Forest = Vec<Vec<bool>>; //[y][x]
+fn naive_square_count(forest: &Forest)->u64{
+    //assert standard graphics conventions.
+    //top left is 0,0. up is north. y is vertical, x is horizontal.
+
     //naive solution:
     //for every pixel
-    //shoot horizontal ray
+        //shoot horizontal ray
         //for every pixel, shoot vertical ray.
             //for every pixel, shoot horizontal ray
                 //for every pixel, check if it hits origin.
                     //if hit, +1.
     //remove pixel from grid
+
+    let height = forest.len();
+    let width = forest[0].len(); //assert every line in forest is equal length
+
+    let mut count = 0;
+    //for every tree
+    for y in 0..height{
+        for x in 0..width{
+            if !forest[y][x] {continue} //if not a tree, skip
+            //for every tree in own row east.
+            for x2 in (x+1)..width{
+                if !forest[y][x2] {continue}
+                let length = x2-x;
+                //for every tree below a tree that was east
+                let y2=y+length;
+                if (y2 >= height) {continue};
+                if !forest[y2][x2] {continue}
+                //given that the 3 different checks did not skip and this succeeds, we found a square
+                if forest[y2][x]{
+                    count+=1;
+                    //println!("{},{},{},{}",y,x,y2,x2);
+                }
+            }
+        }
+    }
+    count
+}
+
+fn as_forest(input: &str) -> Forest{
+    let lines: Vec<_> = input.trim().lines().collect();
+    let mut result: Forest = vec![vec![false;lines[0].len()];lines.len()];
+
+    for y in 0..lines.len() {
+        let mut line = lines[y].chars();
+        for x in 0..lines[y].len(){
+            result[y][x] = if line.next().unwrap() == '#' { true }else{ false };
+        }
+    }
+
+    result
+}
+
+fn forest_pretty_print(forest:&Forest) {
+    for x in forest {
+        for y in x{
+            if *y{
+                print!("@")
+            }else{
+                print!(".")
+            }
+        }
+        print!("\n");
+    }
+}
+
+fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
+    let forest = as_forest(_input);
+    let answer = naive_square_count(&forest);
+
+
 
     //graph theory:
     //for every column, turn pixels into connections with length and orientation.
@@ -31,8 +95,7 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
         //if matching, check one of the two if the complementary direction on that node has the same length connection.
             //if true, +1
 
-    // TODO: Implement part 1
-    Ok(0)
+    Ok(answer)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
@@ -44,21 +107,32 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "#####
+    const FULL: &str = "#####
 #####
 #####
 #####
 #####";
 
+    const only_one: &str ="#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+
     #[test]
     fn test_part1() {
-        let result = solve_part1(EXAMPLE).unwrap();
+        let result = solve_part1(FULL).unwrap();
         assert_eq!(result.to_string(), "30");
+    }
+    #[test]
+    fn test_part1_1() {
+        let result = solve_part1(only_one).unwrap();
+        assert_eq!(result.to_string(), "1");
     }
 
     #[test]
     fn test_part2() {
-        let result = solve_part2(EXAMPLE).unwrap();
+        let result = solve_part2(FULL).unwrap();
         assert_eq!(result.to_string(), "0");
     }
 }
