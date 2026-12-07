@@ -38,8 +38,10 @@ fn backspace(x:u128)->u128{
 }
 
 fn oct(x:u128)->u128{
-    let string = u128::to_string(&x);
-    let oct = u128::from_str_radix(&*string, 8).unwrap();
+    println!("{}", x);
+    let string = format!("{x:o}");
+    println!("{}", string);
+    let oct = u128::from_str(&*string).unwrap();
     oct
 }
 
@@ -214,12 +216,21 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     //do add
     //count
 
-
     //depth first exploration with max depth 3 into a hashset of size ~9!
     let approxmaxsize: usize = 362880;
-    let mut found: HashSet<u32> = HashSet::with_capacity(approxmaxsize/4);
+    let mut found: HashSet<u128> = HashSet::with_capacity(approxmaxsize/4);
 
-    Ok(0)
+    for x in &instructions {
+        for y in &instructions {
+            for z in &instructions {
+                let val = z(y(x(0)));
+                found.insert(val);
+            }
+        }
+    }
+
+    let sum:u128 = found.iter().sum();
+    Ok(sum)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
