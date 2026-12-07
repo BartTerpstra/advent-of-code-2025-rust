@@ -60,7 +60,7 @@ fn naive_tilt_square_count(forest: &Forest)->u64{
 
     //Attempt #1:
     //redo the naive attempt, but instead of length constraint, use "move" constraint, not unlike a horse move.
-    //SW constraint that prevented duplicate in previous problem is transfered in SW with responsibility for angles from the horizon west to the vertical line south, exclusive.
+    //SW constraint that prevented duplicate in previous problem is transfered in SE with responsibility for angles from the horizon west to the vertical line south, exclusive.
     //exclusivity means: if on the same line exactly, we must be the top pixel.
 
     let height = forest.len();
@@ -71,18 +71,24 @@ fn naive_tilt_square_count(forest: &Forest)->u64{
     for y in 0..height{
         for x in 0..width{
             if !forest[y][x] {continue} //if not a tree, skip
-            //for every tree in own row east.
-            for x2 in (x+1)..width{
-                if !forest[y][x2] {continue}
-                let length = x2-x;
-                //for every tree below a tree that was east
-                let y2=y+length;
-                if (y2 >= height) {continue};
-                if !forest[y2][x2] {continue}
-                //given that the 3 different checks did not skip and this succeeds, we found a square
-                if forest[y2][x]{
-                    count+=1;
-                    //println!("{},{},{},{}",y,x,y2,x2);
+            //for every tree in a SE quadrant below it, excluding own column (if own column, we can only be complete by a tree behind us)
+            for y2 in y..height {
+                for x2 in x+1..width {
+                    if !forest[y2][x2] { continue }
+                    let movement = (y2 - y, x2 - x); //distance traveled y and x
+
+                    if  movement.0 > x{continue;}//out of bounds
+                    let west = (y + movement.1, x - movement.0);
+                    if west.0 >=height {continue}
+
+                    //the movement from west to south is parallel to north to east.
+                    let lowest = (west.0 + movement.0, west.1 + movement.1);
+                    if lowest.0 >= height || lowest.1 >= width {continue}//out of bounds
+
+                    if forest[west.0][west.1] && forest[lowest.0][lowest.1] {
+                        count += 1;
+                        //println!("{},{}-({},{}),({},{}),({},{}),({},{})", movement.0,movement.1, y,x, y2, x2,west.0,west.1,lowest.0,lowest.1);
+                    }
                 }
             }
         }
@@ -122,8 +128,6 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     let forest = as_forest(_input);
     let answer = naive_square_count(&forest);
 
-
-
     //graph theory:
     //for every column, turn pixels into connections with length and orientation.
     //for every row, turn pixels into connections with length and orientation.
@@ -135,8 +139,11 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 2
-    Ok(0)
+    let forest = as_forest(_input);
+    forest_pretty_print(&forest);
+    let answer = naive_tilt_square_count(&forest);
+
+    Ok(answer)
 }
 
 #[cfg(test)]
@@ -149,11 +156,26 @@ mod tests {
 #####
 #####";
 
-    const only_one: &str ="#.###
+    const ONLY_ONE: &str ="#.###
 .##.#
 ##.##
 .#.#.
 .##.#";
+
+    const FULL_TILT: &str = "#######
+#######
+#######
+#######
+#######
+#######
+#######";
+
+    const ONLY_FIVE: &str = "#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+//2,1,3,3
 
     #[test]
     fn test_part1() {
@@ -162,13 +184,18 @@ mod tests {
     }
     #[test]
     fn test_part1_1() {
-        let result = solve_part1(only_one).unwrap();
+        let result = solve_part1(ONLY_ONE).unwrap();
         assert_eq!(result.to_string(), "1");
     }
 
     #[test]
     fn test_part2() {
-        let result = solve_part2(FULL).unwrap();
-        assert_eq!(result.to_string(), "0");
+        let result = solve_part2(FULL_TILT).unwrap();
+        assert_eq!(result.to_string(), "196");
+    }
+    #[test]
+    fn test_part2_2() {
+        let result = solve_part2(ONLY_FIVE).unwrap();
+        assert_eq!(result.to_string(), "5");
     }
 }
