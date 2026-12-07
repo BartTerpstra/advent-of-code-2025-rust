@@ -43,6 +43,7 @@ impl SolutionRegistry {
             //2024,
             // Add more years here as you implement them:
             2025,
+            2026
         ]
     }
 
