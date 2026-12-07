@@ -19,6 +19,12 @@ pub fn solve() -> Result<()> {
 
 type instruction = fn(u128)->u128;
 
+fn append(x:u128, number: &str) ->u128{
+    let string = u128::to_string(&x);
+    let append = string+number;
+    u128::from_str(append.as_str()).unwrap()
+}
+
 fn replace(x:u128, from: &str, to:&str) ->u128{
     let string = u128::to_string(&x);
     let repl = string.replace(&from, &to);
@@ -146,8 +152,25 @@ fn as_instructions(text:&str)->Vec<instruction>{
             });
             continue;
         }
-        let symbol = x.chars().nth(2).unwrap();
-        let value = u128::from_str(&x[3..=3]).unwrap();
+        if x.len() == 3{
+            let num = &x[2..=2];
+            instructions.push(
+              match num{
+                  "1" => |x:u128|->u128{append(x, "1")},
+                  "2" => |x:u128|->u128{append(x, "2")},
+                  "3" => |x:u128|->u128{append(x, "3")},
+                  "4" => |x:u128|->u128{append(x, "4")},
+                  "5" => |x:u128|->u128{append(x, "5")},
+                  "6" => |x:u128|->u128{append(x, "6")},
+                  "7" => |x:u128|->u128{append(x, "7")},
+                  "8" => |x:u128|->u128{append(x, "8")},
+                  _ => |x:u128|->u128{append(x, "9")},
+              }
+            );
+            continue;
+        }
+        let symbol = x.chars().nth(1).unwrap();
+        let value = u128::from_str(&x[2..=2]).unwrap();
         if symbol == '*' {
             instructions.push(
             match value {
