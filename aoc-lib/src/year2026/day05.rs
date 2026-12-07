@@ -36,25 +36,142 @@ fn oct(x:u128)->u128{
     let oct = u128::from_str_radix(&*string, 8).unwrap();
     oct
 }
+
+
 //[1->9] [*7] [oct] [0->9] [3] [bksp] [*9] [/2] [6]
 
+/**the following contains a joke about closure capture and should not be taken seriously**/
 fn as_instructions(text:&str)->Vec<instruction>{
     let mut instructions = Vec::with_capacity(10);
     let button_text = text.trim().split(" ");
     for x in button_text {
-        if x == "[bksp]"{instructions.push(backspace as fn(u128) -> u128)}
-        if x == "[oct]"{instructions.push(oct as fn(u128) -> u128)}
-        if x.len() == 6{
+        if x == "[bksp]" { instructions.push(backspace as fn(u128) -> u128) }
+        if x == "[oct]" { instructions.push(oct as fn(u128) -> u128) }
+        if x.len() == 6 {
             let from = &x[1..=1];
             let to = &x[4..=4];
-            instructions.push(move |x:u128|->u128{replace(x, from, to)})
+            if to == from { instructions.push(|x| -> u128{ x }) }
+            match from {
+                "1" => match to {
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "1", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "1", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "1", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "1", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "1", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "1", "7") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "1", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "1", "9") }),
+                },
+                "2" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "2", "1") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "2", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "2", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "2", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "2", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "2", "7") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "2", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "2", "9") }),
+                },
+                "3" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "3", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "3", "2") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "3", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "3", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "3", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "3", "7") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "3", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "3", "9") }),
+                },
+                "4" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "4", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "4", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "4", "3") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "4", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "4", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "4", "7") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "4", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "4", "9") }),
+                },
+                "5" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "5", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "5", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "5", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "5", "4") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "5", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "5", "7") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "5", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "5", "9") }),
+                },
+                "6" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "6", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "6", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "6", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "6", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "6", "5") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "6", "7") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "6", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "6", "9") }),
+                },
+                "7" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "7", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "7", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "7", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "7", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "7", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "7", "6") }),
+                    "8" => instructions.push(|x: u128| -> u128{ replace(x, "7", "8") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "7", "9") }),
+                },
+                "8" => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "8", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "8", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "8", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "8", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "8", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "8", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "8", "7") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "8", "9") }),
+                },
+                _ => match to {
+                    "1" => instructions.push(|x: u128| -> u128{ replace(x, "9", "1") }),
+                    "2" => instructions.push(|x: u128| -> u128{ replace(x, "9", "2") }),
+                    "3" => instructions.push(|x: u128| -> u128{ replace(x, "9", "3") }),
+                    "4" => instructions.push(|x: u128| -> u128{ replace(x, "9", "4") }),
+                    "5" => instructions.push(|x: u128| -> u128{ replace(x, "9", "5") }),
+                    "6" => instructions.push(|x: u128| -> u128{ replace(x, "9", "6") }),
+                    "7" => instructions.push(|x: u128| -> u128{ replace(x, "9", "7") }),
+                    _ => instructions.push(|x: u128| -> u128{ replace(x, "9", "8") }),
+                },
+            }
         }
         let symbol = x.chars().nth(2).unwrap();
         let value = u128::from_str(&x[3..=3]).unwrap();
-        if  symbol == '*'{
-            instructions.push(move |x:u128| -> u128{x*value});
-        }else if symbol == '/'{
-            instructions.push(|x:u128| -> u128{x/value});
+        if symbol == '*' {
+            match value {
+                0 => instructions.push(|x: u128| -> u128{ x * 0 }),
+                1 => instructions.push(|x: u128| -> u128{ x * 1 }),
+                2 => instructions.push(|x: u128| -> u128{ x * 2 }),
+                3 => instructions.push(|x: u128| -> u128{ x * 3 }),
+                4 => instructions.push(|x: u128| -> u128{ x * 4 }),
+                5 => instructions.push(|x: u128| -> u128{ x * 5 }),
+                6 => instructions.push(|x: u128| -> u128{ x * 6 }),
+                7 => instructions.push(|x: u128| -> u128{ x * 7 }),
+                8 => instructions.push(|x: u128| -> u128{ x * 8 }),
+                _ => instructions.push(|x: u128| -> u128{ x * 9 }),
+            }
+        } else if symbol == '/' {
+            match value {
+                0 => instructions.push(|x: u128| -> u128{ x / 0 }),
+                1 => instructions.push(|x: u128| -> u128{ x / 1 }),
+                2 => instructions.push(|x: u128| -> u128{ x / 2 }),
+                3 => instructions.push(|x: u128| -> u128{ x / 3 }),
+                4 => instructions.push(|x: u128| -> u128{ x / 4 }),
+                5 => instructions.push(|x: u128| -> u128{ x / 5 }),
+                6 => instructions.push(|x: u128| -> u128{ x / 6 }),
+                7 => instructions.push(|x: u128| -> u128{ x / 7 }),
+                8 => instructions.push(|x: u128| -> u128{ x / 8 }),
+                _ => instructions.push(|x: u128| -> u128{x/ 9}),
+            }
         }
     }
     instructions
