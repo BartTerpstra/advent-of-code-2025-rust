@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+use std::str::FromStr;
 use crate::utils;
 use anyhow::Result;
 
@@ -14,8 +16,71 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
+type Coordinate = (i64,i64);
+#[derive(Debug)]
+enum DefinitionType {
+    FROM,
+    BETWEEN,
+    AT
+}
+
+#[derive(Debug)]
+struct Definition<'a> {
+    identity: &'a str,
+    dependants: Option<Vec<&'a str>>,
+    coordinates: Option<Coordinate>,
+    definition_type: DefinitionType
+}
+
+fn as_coordinate(str:&str) -> Coordinate{
+    println!("{}", str);
+    let coords: Vec<_> = str.split(",")
+        .map(i64::from_str)
+        .map(|x|->i64{x.unwrap()})
+        .collect();
+    (coords[0],coords[1])
+}
+fn as_definitions(input:&str)->HashMap<&str, Definition>{
+    let mut results = HashMap::new();
+    let lines = input.trim().lines();
+    for line in lines {
+        let words: Vec<_> = line.split(" ").collect();
+        let identity = words[0];
+        if words[2] == "between" {
+            let definition_type=DefinitionType::BETWEEN;
+            let dependants = vec![words[3],words[5]];
+            let definition = Definition{identity, dependants:Some(dependants),coordinates:None,definition_type};
+            results.insert(identity,definition);
+        }else if words[3] == "from"{
+            let definition_type=DefinitionType::FROM;
+            let dependants = vec![words[4]];
+            let coordinates= as_coordinate(words[2]);
+            let definition = Definition{identity, dependants:Some(dependants),coordinates:Some(coordinates),definition_type};
+            results.insert(identity,definition);
+        }else{
+            let definition_type=DefinitionType::AT;
+            let coordinates= as_coordinate(words[3]);
+            let definition = Definition{identity, dependants:None,coordinates:Some(coordinates),definition_type};
+            results.insert(identity,definition);
+        }
+    }
+
+    results
+}
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 1
+    //formula solve, easy?
+    // read all definitions
+    // resolve()
+    // resolve works out the dependants and resolves those, then does the operation
+    // resolve returns the root coordinate
+    // there can be no redundant definition loaded doing this.
+
+    let definitions:HashMap<&str, Definition> = as_definitions(_input);
+    println!("{:?}", definitions);
+
+
+    // ALT SOLUTION: index by str leading up to space.
+    // read lines by index
     Ok(0)
 }
 
