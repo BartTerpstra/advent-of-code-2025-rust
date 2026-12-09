@@ -33,7 +33,6 @@ struct Definition<'a> {
 }
 
 fn as_coordinate(str:&str) -> Coordinate{
-    println!("{}", str);
     let coords: Vec<_> = str.split(",")
         .map(i64::from_str)
         .map(|x|->i64{x.unwrap()})
@@ -79,14 +78,23 @@ fn solve_between(def:&Definition, definitions: &HashMap<&str, Definition>)->Coor
     ((left.0+right.0)/2, (left.1+right.1)/2)
 }
 fn solve_from(def:&Definition,definitions: &HashMap<&str, Definition>)->Coordinate {
-    let dependant = def.dependants.clone().unwrap();
-    let from = solve_for(definitions.get(dependant[0]).unwrap(),definitions);
-    let coords = def.coordinates.unwrap();
+    let dependant_id = def.dependants.clone().unwrap()[0];
+    let forward = definitions.get(dependant_id);
+    match forward {
+        Some(def) => {
+            let from = solve_for(def,definitions);
+            let coords = def.coordinates.unwrap();
 
-    (from.0+coords.0,from.1+coords.1)
+            (from.0+coords.0,from.1+coords.1)}
+        None => {
+            (0,0)
+            //TODO reverse solve
+        }
+    }
 }
 
 fn solve_for(def:&Definition, definitions: &HashMap<&str, Definition>) ->Coordinate{
+    println!("{:?}", def);
     match def.definition_type {
         DefinitionType::FROM => {solve_from(def,definitions)}
         DefinitionType::BETWEEN => {solve_between(def, definitions)}
@@ -103,7 +111,6 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     // there can be no redundant definition loaded doing this.
 
     let definitions:HashMap<&str, Definition> = as_definitions(_input);
-    println!("{:?}", definitions);
 
     let head = definitions.get("SHOVEL").unwrap();
 
@@ -117,8 +124,26 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 2
-    Ok(0)
+    let definitions:HashMap<&str, Definition> = as_definitions(_input);
+
+    let target = definitions.get("X").unwrap();
+    //FKN is between FSWWJM and X
+    //-> X is A,B from FKN, where A,B is distance between FSWWJM and FKN
+
+    //TODO add reverse-solveable list.
+    //(opt)when found, add entry to solvable list with "at"?
+
+    //assert no cyclical dependency
+    //assert no triangulation/assert always reverse solvable through atleast 1 path.
+    let answer:Coordinate = solve_for(target, &definitions);
+
+    //A between B and C -> C is A-B from A, B is A-C from A
+    //A is KNOWN from B -> B is -KNOWN from A
+    //the elegant version would now choose to conflate actual coordinates with to-be-evaluated coords.
+    //do I want to do that?
+
+    let str = format!("{},{}",answer.0,answer.1);
+    Ok(str)
 }
 
 #[cfg(test)]
