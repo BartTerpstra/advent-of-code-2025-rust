@@ -15,7 +15,21 @@ pub fn solve() -> Result<()> {
 }
 
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 1
+    // seems straight forward enough.
+    // create grid, apply reduction rules intil nothing was changed.
+    // chars for pretty:
+    // ╚,╔,╚,╝,║,═
+    // ╣, ╠,╦,╩,╬
+    // data:
+    // tile:
+    // left, right, up, down of type: connection
+    // connection:
+    // unknown, closed, open
+    // fn as_character MATCH
+
+    // reduction rule: if either 2 open or 2 closed, set tile.
+
+    //then when done, do the multiplication.
     Ok(0)
 }
 
