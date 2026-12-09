@@ -68,6 +68,19 @@ fn as_character(tile:&Tile)->char{
         Connection::UNKNOWN => '.'
     }
 }
+fn price(c:char)->usize{
+    match c {
+        '#' => 0,
+        '.' => 0,
+        '║' => 2,
+        '═' => 3,
+        '╔' => 5,
+        '╗' => 7,
+        '╚' => 11,
+        '╝' => 13,
+        _ => usize::MAX
+    }
+}
 
 //JL7F#
 fn to_tile(c:char)->Tile{
@@ -174,7 +187,6 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
                     let closed = sum_neighbours(y,x,&circuitboard, CLOSED);
                     let unknown = sum_neighbours(y,x,&circuitboard, UNKNOWN);
                     if closed.0 == 2 && (unknown.0+open.0) == 2{
-                        println!("{},{}-{:?}", y,x,closed);
                         circuitboard[y][x] = neighbours_to_tile((closed.1,closed.2,closed.3,closed.4), CLOSED);
                         added_detail = true;
                     }
@@ -184,10 +196,17 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
         print(&circuitboard)
     }
 
-    // reduction rule: if either 2 open or 2 closed, set tile.
-
+    //price
+    let mut sum = 0;
+    for y in 1..circuitboard.len()-1 {
+        for x in 1..circuitboard[y].len() - 1 {
+            let pos_factor = 1 + (y-1) + ((x-1)*1000);
+            let tile_val = price(as_character(&circuitboard[y][x]));
+            sum += pos_factor*tile_val;
+        }
+    }
     //then when done, do the multiplication.
-    Ok(0)
+    Ok(sum)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
