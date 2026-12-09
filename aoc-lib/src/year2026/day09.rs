@@ -2,6 +2,7 @@ use std::thread::ScopedJoinHandle;
 use crate::utils;
 use anyhow::Result;
 use crate::year2026::day09::Connection::{CLOSED, OPEN, UNKNOWN};
+use crate::year2026::day09::Direction::{DOWN, LEFT, RIGHT, UP};
 
 pub fn solve() -> Result<()> {
     let input = utils::load_input(2026, 9)?;
@@ -108,6 +109,13 @@ fn print(grid:&Grid){
 
 type Grid =Vec<Vec<Tile>>;
 
+#[derive(Clone, Copy)]
+enum Direction{
+    LEFT,
+    RIGHT,
+    UP,
+    DOWN
+}
 
 fn sum_neighbours(y:usize,x:usize,grid:&Grid, type_of: Connection)->(u8,bool,bool,bool,bool){
     //assert y and x are always 1 away from the lowest and highest indexes
@@ -216,6 +224,41 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     Ok(sum)
 }
 
+fn total_available_area(grid: &Grid) -> usize{
+    let mut sum = 0;
+    for line in grid {
+        for x in line {
+            let char = as_character(x);
+            sum+= match char {
+                '#' =>0,
+                _=>1
+            }
+        }
+    }
+    sum
+}
+fn space_left(grid: &Grid) -> usize{
+    let mut sum = 0;
+    for line in grid {
+        for x in line {
+            let char = as_character(x);
+            sum+= match char {
+                '.' =>1,
+                _=>0
+            }
+        }
+    }
+    sum
+}
+
+fn inverse_direction(direction: Direction)->Direction{
+    match direction {
+        LEFT => {RIGHT}
+        RIGHT => {LEFT}
+        UP => {DOWN}
+        DOWN => {UP}
+    }
+}
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
 
     //some intutitive answers come to how you would do this yourself, such as:
@@ -229,6 +272,9 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
 
     //heuristics:
     //solving locally is probably faster, because just iterating all the answers takes too long.
+    //prefer straight lengths
+    //bend into the first pipe you cross
+    //prefer bending back towards yourself/the direction your exited once you bend
 
     //strategy 1:
     //take a continuous area of unknowns and see how many answers there are (atleast 2).
@@ -286,6 +332,20 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     }
 
     print(&circuitboard);
+    let total_available_area= total_available_area(&circuitboard);
+    println!("total area:{}, to go:{} ",total_available_area , space_left(&circuitboard));
+    let root = (1,1);//manual, but easy search
+
+    //naive solution
+    let mut came_from = DOWN;
+    let mut current = root.clone();
+    let mut length = 1;
+    while true{
+        let step = step(&circuitboard, came_from, current);
+        current = (step.1,step.2);
+
+        //if current == root && total_available_area == length {break}
+    }
 
     //price
     let sum = calculate_cost(&circuitboard);
@@ -294,27 +354,31 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     Ok(sum)
 }
 
+fn step(grid: &Grid, came_from: Direction, at: (i32, i32)) -> (Direction,i32, i32) {
+    todo!()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "...#..
-......
-F...F.
-L..7..
-......
-...#..";
+    const EXAMPLE: &str = "..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........";
 
-    const EXAMPLE2: &str= "F7F-7F7F-7
-|||FJ||L7|
-||||FJL-J|
-|LJLJF---J
-L--7#L---7
-F--JF-7F7|
-|F7#L7||||
-|||F7|LJLJ
-|||||L---7
-LJLJL----J";
+    const EXAMPLE2: &str= "F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ";
 
     #[test]
     fn test_part1() {
@@ -324,7 +388,12 @@ LJLJL----J";
 
     #[test]
     fn test_part2() {
-        let result = solve_part2(EXAMPLE2).unwrap();
+        let result = solve_part2(EXAMPLE).unwrap();
         assert_eq!(result.to_string(), "2663193");
+    }
+    #[test]
+    fn test_part2_1() {
+        let result = solve_part2(EXAMPLE2).unwrap();
+        assert_eq!(result.to_string(), "662985");
     }
 }
