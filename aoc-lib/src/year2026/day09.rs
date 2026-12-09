@@ -145,6 +145,18 @@ fn neighbours_to_tile(neighbours_lrud:(bool,bool,bool,bool), type_of:Connection)
     }
 }
 
+fn calculate_cost(grid: &Grid)->usize{
+    let mut sum = 0;
+    for y in 1..grid.len()-1 {
+        for x in 1..grid[y].len() - 1 {
+            let pos_factor = 1 + (y-1) + ((x-1)*1000);
+            let tile_val = price(as_character(&grid[y][x]));
+            sum += pos_factor*tile_val;
+        }
+    }
+    sum
+}
+
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     // seems straight forward enough.
     // create grid, apply reduction rules intil nothing was changed.
@@ -193,25 +205,93 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
                 }
             }
         }
-        print(&circuitboard)
     }
 
+    print(&circuitboard);
+
     //price
-    let mut sum = 0;
-    for y in 1..circuitboard.len()-1 {
-        for x in 1..circuitboard[y].len() - 1 {
-            let pos_factor = 1 + (y-1) + ((x-1)*1000);
-            let tile_val = price(as_character(&circuitboard[y][x]));
-            sum += pos_factor*tile_val;
-        }
-    }
+    let sum = calculate_cost(&circuitboard);
+
     //then when done, do the multiplication.
     Ok(sum)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 2
-    Ok(0)
+
+    //some intutitive answers come to how you would do this yourself, such as:
+    // focus on linking to the smallest pieces first to larger pieces.
+    // solve as many local quadrants with only 1 answer.
+    //focus on chokepoints.
+
+    //some constraints:
+    //you can't open into closed, or close something open
+    //you always have 2-3 choices (otherwise do standard induction).
+
+    //heuristics:
+    //solving locally is probably faster, because just iterating all the answers takes too long.
+
+    //strategy 1:
+    //take a continuous area of unknowns and see how many answers there are (atleast 2).
+    //then, fire a bolt down all 4 paths in increasing lengths tit-for-tat.
+    //if one of them loops, try again (defined as: bolt pipe and return pipe were connected through local cluster)
+    //if the bolt length becomes the length of the circuit and it completes, you are done.
+
+    //initial area is chosen as first to stumble upon through exhaustive search, the rest are then done through depth-first,
+    // which will only ever if all solutions fail, because if we did things right it is a circle.
+    //if all solutions fail, it will have to unwind all solutions until a problem that still had solutions left answers differently.
+    //which means we are repeating work going back down, but since the problem is small, it might be fine for now.
+
+    let lines = _input.trim().lines();
+    let mut circuitboard: Grid = Vec::with_capacity(100);
+    let width = 142; //todo fix cheated
+    let upper_row = vec![to_tile('#');width];
+    let bottom_row = upper_row.clone();
+
+    circuitboard.push(upper_row);
+    for line in lines {
+        let mut new_row = Vec::with_capacity(line.trim().len());
+        new_row.push(to_tile('#'));
+        for char in line.trim().chars() {
+            new_row.push(to_tile(char));
+        }
+        new_row.push(to_tile('#'));
+        circuitboard.push(new_row);
+    }
+    circuitboard.push(bottom_row);
+
+    print(&circuitboard);
+
+    let mut added_detail = true;
+    while added_detail{
+        added_detail = false;
+        for y in 1..circuitboard.len()-1{
+            for x in 1..circuitboard[y].len()-1{
+                //any unknown == '.'
+                if circuitboard[y][x].right == UNKNOWN{
+                    //TODO flatten and clean up
+                    let open = sum_neighbours(y,x,&circuitboard, OPEN);
+                    if (open.0 == 2){
+                        circuitboard[y][x] = neighbours_to_tile((open.1,open.2,open.3,open.4), OPEN);
+                        added_detail = true;
+                    }
+                    let closed = sum_neighbours(y,x,&circuitboard, CLOSED);
+                    let unknown = sum_neighbours(y,x,&circuitboard, UNKNOWN);
+                    if closed.0 == 2 && (unknown.0+open.0) == 2{
+                        circuitboard[y][x] = neighbours_to_tile((closed.1,closed.2,closed.3,closed.4), CLOSED);
+                        added_detail = true;
+                    }
+                }
+            }
+        }
+    }
+
+    print(&circuitboard);
+
+    //price
+    let sum = calculate_cost(&circuitboard);
+
+    //then when done, do the multiplication.
+    Ok(sum)
 }
 
 #[cfg(test)]
@@ -225,6 +305,17 @@ L..7..
 ......
 ...#..";
 
+    const EXAMPLE2: &str= "F7F-7F7F-7
+|||FJ||L7|
+||||FJL-J|
+|LJLJF---J
+L--7#L---7
+F--JF-7F7|
+|F7#L7||||
+|||F7|LJLJ
+|||||L---7
+LJLJL----J";
+
     #[test]
     fn test_part1() {
         let result = solve_part1(EXAMPLE).unwrap();
@@ -233,7 +324,7 @@ L..7..
 
     #[test]
     fn test_part2() {
-        let result = solve_part2(EXAMPLE).unwrap();
-        assert_eq!(result.to_string(), "0");
+        let result = solve_part2(EXAMPLE2).unwrap();
+        assert_eq!(result.to_string(), "2663193");
     }
 }
