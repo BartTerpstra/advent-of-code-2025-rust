@@ -18,11 +18,13 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
-type graph = HashMap<u32,HashSet<u32>>;
+type Node = (u32, HashSet<u32>);
+type Graph = HashMap<u32,HashSet<u32>>;
+type Connection = (u32, u32, Vec<u32>);
 
-fn as_nodes<'a>(input: &str) -> graph{
+fn as_nodes<'a>(input: &str) -> Graph {
     let lines = input.lines();
-    let mut result: graph = HashMap::with_capacity(input.lines().count());
+    let mut result: Graph = HashMap::with_capacity(input.lines().count());
 
     for line in lines {
         //assert file format correct
@@ -53,18 +55,19 @@ fn as_nodes<'a>(input: &str) -> graph{
 
     result
 }
+
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    let graph = as_nodes(_input);
+    let mut graph = as_nodes(_input);
 
     println!("{:?}", graph);
-    //convert to grid (opt 1):
-    // complete
-    // sort by count.
-    // for 1, find all connections.
-    // 2 shortest is edges.
-    // start turning into a grid by doing a space filling walk between the two edges
-    // starting from the corner.
 
+    let mut graph_sort_by_connections: Vec<_> = graph.iter().map(|x| ->_{(x.0, x.1.len())}).collect();
+    graph_sort_by_connections.sort_by(|x, y| ->Ordering{x.1.cmp(&y.1)});
+    let top_4 :Vec<u32>= graph_sort_by_connections[0..4].iter().map(|x| -> u32{ *x.0 }).collect();
+
+    assert_eq!(top_4.len(), 4);
+    let top_left = graph.remove_entry(&top_4[0]).unwrap();
+    //todo graph to grid
 
     Ok(0)
 }
