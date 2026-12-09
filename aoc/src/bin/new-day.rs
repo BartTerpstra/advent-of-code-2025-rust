@@ -190,7 +190,9 @@ fn update_year_module(year: u16, day: u8) -> Result<()> {
         if in_days_array && line.trim() == "];" {
             // Insert before the closing bracket
             let indent = "    ";
-            result.pop(); // Remove the ];
+            result.pop(); // Remove the
+            result.pop(); // Remove the
+            result.pop(); // Remove the
             result.pop(); // Remove the newline
             result.push('\n');
             result.push_str(&format!("{}(\"{}\", day{:02}::solve),\n", indent, day, day));
