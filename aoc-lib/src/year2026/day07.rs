@@ -118,6 +118,13 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     // TODO: Implement part 2
+    //A between B and C -> C is A-B from A, B is A-C from A
+    //A is KNOWN from B -> B is -KNOWN from A
+    //the elegant version would now choose to conflate actual coordinates with to-be-evaluated coords.
+    //do I want to do that?
+
+    //warning: cyclical dependency
+    //assert no triangulation required
     Ok(0)
 }
 
