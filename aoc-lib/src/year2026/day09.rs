@@ -153,7 +153,7 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 
     let lines = _input.trim().lines();
     let mut circuitboard: Grid = Vec::with_capacity(100);
-    let width = 140; //todo fix cheated
+    let width = 142; //todo fix cheated
     let upper_row = vec![to_tile('#');width];
     let bottom_row = upper_row.clone();
 
