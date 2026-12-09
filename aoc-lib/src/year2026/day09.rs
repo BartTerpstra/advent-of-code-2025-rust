@@ -1,3 +1,4 @@
+use std::thread::ScopedJoinHandle;
 use crate::utils;
 use anyhow::Result;
 use crate::year2026::day09::Connection::{CLOSED, OPEN, UNKNOWN};
@@ -15,11 +16,13 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
+#[derive(Clone, PartialEq, Debug)]
 enum Connection{
     OPEN,
     CLOSED,
     UNKNOWN,
 }
+#[derive(Clone, Debug)]
 struct Tile{
     left:Connection,
     right:Connection,
@@ -81,23 +84,104 @@ fn to_tile(c:char)->Tile{
     }
 }
 
+fn print(grid:&Grid){
+    for line in grid {
+        for tile in line {
+            print!("{}", as_character(&tile))
+        }
+        println!();
+    }
+}
+
+type Grid =Vec<Vec<Tile>>;
+
+
+fn sum_neighbours(y:usize,x:usize,grid:&Grid, type_of: Connection)->(u8,bool,bool,bool,bool){
+    //assert y and x are always 1 away from the lowest and highest indexes
+    //assert standard graphics convention (0,0 is top left)
+
+    let left = grid[y][x-1].right == type_of;
+    let right = grid[y][x+1].left == type_of;
+    let up = grid[y-1][x].down == type_of;
+    let down = grid[y+1][x].up == type_of;
+
+    let sum =left as u8+right as u8+up as u8+down as u8;
+    (sum,left,right,up,down)
+}
+
+fn inverse(type_of:&Connection)->Connection{
+    if *type_of == UNKNOWN {return  UNKNOWN}
+    if *type_of == OPEN{
+        CLOSED
+    }else {
+        OPEN
+    }
+}
+
+fn neighbours_to_tile(neighbours_lrud:(bool,bool,bool,bool), type_of:Connection) -> Tile{
+    let left = if neighbours_lrud.0 {type_of.clone()}else{inverse(&type_of)};
+    let right = if neighbours_lrud.1 {type_of.clone()}else{inverse(&type_of)};
+    let up = if neighbours_lrud.2 {type_of.clone()}else{inverse(&type_of)};
+    let down = if neighbours_lrud.3 {type_of.clone()}else{inverse(&type_of)};
+
+    Tile{
+        left,
+        right,
+        up,
+        down,
+    }
+}
+
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     // seems straight forward enough.
     // create grid, apply reduction rules intil nothing was changed.
+
+    //grid is surrounded by # for easier evaluation
+
     let lines = _input.trim().lines();
-    let mut answer: Vec<Vec<Tile>> = Vec::with_capacity(100);
+    let mut circuitboard: Grid = Vec::with_capacity(100);
+    let width = 140; //todo fix cheated
+    let upper_row = vec![to_tile('#');width];
+    let bottom_row = upper_row.clone();
+
+    circuitboard.push(upper_row);
     for line in lines {
-        let mut new_row = Vec::with_capacity(line.len());
-        for char in line.chars() {
+        let mut new_row = Vec::with_capacity(line.trim().len());
+        new_row.push(to_tile('#'));
+        for char in line.trim().chars() {
             new_row.push(to_tile(char));
         }
-        answer.push(new_row);
+        new_row.push(to_tile('#'));
+        circuitboard.push(new_row);
     }
-    for x in answer {
-        for y in x {
-            print!("{}", as_character(&y))
+    circuitboard.push(bottom_row);
+
+    print(&circuitboard);
+
+    let mut added_detail = true;
+    while added_detail{
+        added_detail = false;
+        for y in 1..circuitboard.len()-1{
+            for x in 1..circuitboard[y].len()-1{
+                //any unknown == '.'
+                if circuitboard[y][x].right == UNKNOWN{
+                    //TODO flatten and clean up
+                    let open = sum_neighbours(y,x,&circuitboard, OPEN);
+                    if (open.0 == 2){
+                        circuitboard[y][x] = neighbours_to_tile((open.1,open.2,open.3,open.4), OPEN);
+                        added_detail = true;
+                    }
+                    let closed = sum_neighbours(y,x,&circuitboard, CLOSED);
+                    let unknown = sum_neighbours(y,x,&circuitboard, UNKNOWN);
+                    if closed.0 == 2 && (unknown.0+open.0) == 2{
+                        println!("{},{}-{:?}", y,x,closed);
+                        circuitboard[y][x] = neighbours_to_tile((closed.1,closed.2,closed.3,closed.4), CLOSED);
+                        added_detail = true;
+                    }
+                }
+            }
         }
-        println!();
+        print(&circuitboard)
     }
 
     // reduction rule: if either 2 open or 2 closed, set tile.
