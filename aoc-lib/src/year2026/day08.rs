@@ -1,3 +1,4 @@
+use std::str::FromStr;
 use crate::utils;
 use anyhow::Result;
 
@@ -14,8 +15,16 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
+fn parse(str:&str)->(&str,usize,usize){
+    //assert file is always formatted correctly
+    let lines:Vec<_> = str.trim().lines().collect();
+    let seed = lines[0].split(" ").skip(1).next().unwrap();
+    let start = lines[1].split(" ").skip(2).next().map(usize::from_str).unwrap().unwrap();
+    let length = lines[2].split(" ").skip(2).next().map(usize::from_str).unwrap().unwrap();
+    (seed, start, length)
+}
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 1
+    println!("{:?}", parse(_input));
     Ok(0)
 }
 
