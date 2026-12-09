@@ -1,4 +1,5 @@
-use std::collections::HashSet;
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
 use crate::utils;
@@ -17,61 +18,55 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
-#[derive(Debug)]
-struct Node {
-    id: u32,
-    connected:Vec<u32>
-}
-impl PartialEq for Node {
-    fn eq(&self, other: &Self) -> bool {
-        self.id == other.id
-    }
-}
-impl Eq for Node{
-}
+type graph = HashMap<u32,HashSet<u32>>;
 
-impl Hash for Node{
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.id.hash(state);
-    }
-}
-
-const BLANK: Vec<u32> = Vec::new();
-fn as_nodes<'a>(input: &str) -> HashSet<Node> {
+fn as_nodes<'a>(input: &str) -> graph{
     let lines = input.lines();
-    let mut result: HashSet<Node> = HashSet::with_capacity(input.lines().count());
+    let mut result: graph = HashMap::with_capacity(input.lines().count());
 
     for line in lines {
         //assert file format correct
         let mut part = line.split("-");
         let head = part.next().map(u32::from_str).unwrap().unwrap();
         let tail = part.next().unwrap();
-        let connect_list: Vec<_> = tail.split(",").map(|x|->u32{u32::from_str(x).unwrap()}).collect();
+        let connect_list: HashSet<u32> = tail.split(",").map(|x| ->u32{u32::from_str(x).unwrap()}).collect();
 
-        for connection in connect_list.clone() {
-            let stub = Node{id:connection, connected:BLANK};
-            //insert stubs
-            let was_inserted = result.insert(stub);
-            //println!("i should vary: {}, head:{}",was_inserted,head)
+        for connected_to in &connect_list {
+            if result.contains_key(connected_to){
+                result.get_mut(connected_to).unwrap().insert(head);
+            }else{
+                let mut set = HashSet::new();
+                set.insert(head);
+                result.insert(*connected_to, set);
+            }
         }
 
-        //insert or complete node
-        let mut new_node = Node {id: head, connected:BLANK};
-        if result.contains(&new_node){
-            let mut existing = result.take(&new_node).unwrap();
-            existing.connected = connect_list;
-            result.insert(existing);
-        }else {
-            new_node.connected = connect_list;
-            result.insert(new_node);
+        if result.contains_key(&head) {
+           let connected =  result.get_mut(&head).unwrap();
+            for new_connection in connect_list {
+                connected.insert(new_connection);
+            }
+        }else{
+            result.insert(head, connect_list);
         }
+        println!("{:?}", result)
     }
 
     result
 }
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    let nodes = as_nodes(_input);
-    println!("{:?}", nodes.iter().collect::<Vec<_>>());
+    let graph = as_nodes(_input);
+
+    println!("{:?}", graph);
+    //convert to grid (opt 1):
+    // complete
+    // sort by count.
+    // for 1, find all connections.
+    // 2 shortest is edges.
+    // start turning into a grid by doing a space filling walk between the two edges
+    // starting from the corner.
+
+
     Ok(0)
 }
 
