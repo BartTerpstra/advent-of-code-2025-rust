@@ -67,6 +67,33 @@ fn as_definitions(input:&str)->HashMap<&str, Definition>{
 
     results
 }
+
+fn solve_at(def:&Definition)->Coordinate {
+    def.coordinates.unwrap()
+}
+fn solve_between(def:&Definition, definitions: &HashMap<&str, Definition>)->Coordinate {
+    let dependants = def.dependants.clone().unwrap();
+    let left = solve_for(definitions.get(dependants[0]).unwrap(), definitions);
+    let right = solve_for(definitions.get(dependants[1]).unwrap(), definitions);
+
+    ((left.0+right.0)/2, (left.1+right.1)/2)
+}
+fn solve_from(def:&Definition,definitions: &HashMap<&str, Definition>)->Coordinate {
+    let dependant = def.dependants.clone().unwrap();
+    let from = solve_for(definitions.get(dependant[0]).unwrap(),definitions);
+    let coords = def.coordinates.unwrap();
+
+    (from.0+coords.0,from.1+coords.1)
+}
+
+fn solve_for(def:&Definition, definitions: &HashMap<&str, Definition>) ->Coordinate{
+    match def.definition_type {
+        DefinitionType::FROM => {solve_from(def,definitions)}
+        DefinitionType::BETWEEN => {solve_between(def, definitions)}
+        DefinitionType::AT => {solve_at(def)}
+    }
+}
+
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     //formula solve, easy?
     // read all definitions
@@ -78,10 +105,15 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     let definitions:HashMap<&str, Definition> = as_definitions(_input);
     println!("{:?}", definitions);
 
+    let head = definitions.get("SHOVEL").unwrap();
 
+    //assert no cyclical dependency
+    let answer:Coordinate = solve_for(head, &definitions);
+
+    let str = format!("{},{}",answer.0,answer.1);
     // ALT SOLUTION: index by str leading up to space.
     // read lines by index
-    Ok(0)
+    Ok(str)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
