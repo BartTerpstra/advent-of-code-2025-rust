@@ -24,8 +24,21 @@ fn parse(str:&str)->(&str,usize,usize){
     (seed, start, length)
 }
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    println!("{:?}", parse(_input));
-    Ok(0)
+    let setting = parse(_input);
+
+    let mut password:String = setting.0.parse()?;
+    let mut index = 1;//var n
+    while password.len() < setting.1+setting.2{
+        let copy = &password[index-1..(index-1+index)];
+        password = password.chars().chain(copy.chars().rev()).collect();
+        index+=1;
+        println!("{}", password)
+    }
+
+    //TODO this is a crime. but I don't understand how to do it nicer rn
+    let mut answer:String = "yo".parse()?;
+    password[setting.1-1..(setting.1-1+setting.2)].clone_into(&mut answer);
+    Ok(answer)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
