@@ -49,7 +49,6 @@ fn as_nodes<'a>(input: &str) -> graph{
         }else{
             result.insert(head, connect_list);
         }
-        println!("{:?}", result)
     }
 
     result
