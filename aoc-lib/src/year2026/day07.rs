@@ -17,7 +17,7 @@ pub fn solve() -> Result<()> {
 }
 
 type Coordinate = (i64,i64);
-#[derive(Debug)]
+#[derive(Debug,Clone)]
 enum DefinitionType {
     FROM,
     BETWEEN,
@@ -54,6 +54,13 @@ fn as_definitions(input:&str)->HashMap<&str, Definition>{
             let definition_type=DefinitionType::FROM;
             let dependants = vec![words[4]];
             let coordinates= as_coordinate(words[2]);
+            let definition = Definition{identity, dependants:Some(dependants),coordinates:Some(coordinates),definition_type:definition_type.clone()};
+            results.insert(identity,definition);
+
+            //and inverse
+            let identity =words[4];
+            let dependants = vec![identity];
+            let coordinates= (-coordinates.0,-coordinates.1);
             let definition = Definition{identity, dependants:Some(dependants),coordinates:Some(coordinates),definition_type};
             results.insert(identity,definition);
         }else{
