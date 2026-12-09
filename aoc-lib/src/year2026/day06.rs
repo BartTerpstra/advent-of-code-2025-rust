@@ -28,12 +28,18 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "";
+    const EXAMPLE: &str = "7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3";
 
     #[test]
     fn test_part1() {
         let result = solve_part1(EXAMPLE).unwrap();
-        assert_eq!(result.to_string(), "0");
+        assert_eq!(result.to_string(), "6");
     }
 
     #[test]
