@@ -158,7 +158,7 @@ fn solve_reverse(index:usize, acc:i128, rules: &Vec<Rule>) ->HashSet<i128>{
 
     //if acc does not meet the rule, we can also have gotten here by not executing the current rule, so branch
     //if not greater than when it should be greater OR not smaller when it should be smaller
-    return if !acc > rule.gate && rule.acc_greater_than || !acc < rule.gate && !rule.acc_greater_than {
+    return if !(acc > rule.gate) && rule.acc_greater_than || !(acc < rule.gate) && !rule.acc_greater_than {
         let union: HashSet<i128> = next.union(&solve_reverse(nextdex, acc, rules)).map(|x| -> i128{ *x }).collect();
         union
     } else {
