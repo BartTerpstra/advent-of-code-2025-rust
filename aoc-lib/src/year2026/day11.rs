@@ -68,6 +68,7 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     //-(acc-y), y-acc
 
     //opt 1: just use i128 and evaluate eagerly and naively see what happen.
+    //works
     let mut acc:i128  = PI_ITEM_NUMBER as i128;
 
     let rules = as_rules(_input);
