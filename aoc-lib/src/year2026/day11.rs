@@ -98,12 +98,9 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     Ok(acc)
 }
 
-fn solve_reverse(index:usize, acc:i128, rules: &Vec<Rule>) ->HashSet<i128>{
-    if index >= rules.len(){
-        let mut result = HashSet::new();
-        result.insert(acc);
-        println!("found:{}",acc);
-        return result;
+fn solve_reverse(index:usize, rules: &mut Vec<Rule>, open_paths:Vec<i128>) ->HashSet<i128>{
+    if rules.is_empty(){
+        return open_paths.iter().map(|x|->i128{*x}).collect()
     }
     //run in reverse:
     //if simple, just do inverse operation.
@@ -131,59 +128,76 @@ fn solve_reverse(index:usize, acc:i128, rules: &Vec<Rule>) ->HashSet<i128>{
     //if x is greater, x (because nothing changed) && apply rule, if the outcome is smaller, continue, else return
     //if x is smaller, apply rule, if the outcome is smaller, continue, else return
 
-    let rule = &rules[index];
-    let nextdex = index+1;
+    let rule = rules.pop().unwrap();
+    let mut newpaths = Vec::with_capacity(open_paths.len()+10);
 
-    //apply rule
-    let y = if rule.subtract {
-        rule.value - acc
-    } else {
-        acc - rule.value
-    };
-
-    let diff =i128::abs_diff(y,acc);
-    println!("acc: {}, rule.value:{}, applied:{}, diff: {}",acc,rule.value,y,diff);
-
-    //if ambiguous whether rule was executed, calculate line only when legal
-    //if unconditional, execute
-    let mut next: HashSet<i128> = if rule.is_conditional {
-        //x = (rule()) if y > 1336
-        //if x is smaller, found=skip rule, union conditional apply x on y fulfilling condition
-        if rule.acc_greater_than && y > rule.gate || !rule.acc_greater_than && y < rule.gate {
-            solve_reverse(nextdex, y, rules)
+    for path in &open_paths {
+        //apply rule
+        let y = if rule.subtract {
+            rule.value - path
         } else {
-            HashSet::<i128>::new()
-        }
-    } else {
-        solve_reverse(nextdex, y, rules)
-    };
+            path - rule.value
+        };
 
-    //todo clean up this logic
-    //if acc does not meet the rule, we can also have gotten here by not executing the current rule, so branch
-    //if not greater than when it should be greater OR not smaller when it should be smaller
-    return if rule.is_conditional && (!(acc > rule.gate) && rule.acc_greater_than || !(acc < rule.gate) && !rule.acc_greater_than) {
-        let union: HashSet<i128> = next.union(&solve_reverse(nextdex, acc, rules)).map(|x| -> i128{ *x }).collect();
-        union
-    } else {
-        next
-    };
+        //if ambiguous whether rule was executed, calculate line only when legal
+        //if unconditional, execute
+        if rule.is_conditional {
+            //x = (rule()) if y > 1336
+            //if x is smaller, found=skip rule, union conditional apply x on y fulfilling condition
+            if rule.acc_greater_than{
+                if y > rule.gate{
+                    newpaths.push(y);
+                }
+
+                //if acc does not meet the rule, we can also have gotten here by not executing the current rule, so branch
+                //if not greater than when it should be greater OR not smaller when it should be smaller
+                if (!(path > &rule.gate) ) {
+                    newpaths.push(*path);
+                }
+            }else{
+                if y < rule.gate{
+                    newpaths.push(y);
+                }
+
+                //if acc does not meet the rule, we can also have gotten here by not executing the current rule, so branch
+                //if not greater than when it should be greater OR not smaller when it should be smaller
+                if !(path < &rule.gate) {
+                    newpaths.push(*path);
+                }
+            }
+
+        } else {
+            newpaths.push(y);
+        };
+
+        //todo clean up this logic
+        //todo check for ranges of numbers or clusters instead, splitting clusters where needed.
+    }
+    if index % 10 == 0{
+        // let newpaths:Vec<i128>= newpaths.iter().map(|x|->i128{*x}).collect();
+        println!("size:{}",newpaths.len());
+        solve_reverse(index+1,rules,newpaths)
+    }else{
+        solve_reverse(index+1,rules,newpaths)
+    }
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     let target:i128  = PI_ITEM_NUMBER as i128;
 
     let mut rules = as_rules(_input);
-    rules.reverse();
-    let mut found:HashSet<i128> = solve_reverse(0,target,&rules);
+    let open_paths = vec![target];
+    let mut found = solve_reverse(0, &mut rules, open_paths);
+    //let answer = solve_reverse_numeric(0,target,&rules);
 
+    // let found:Vec<i128> = found.iter().map(|x|->i128{*x}).collect();
+    // let answer = found.iter().fold(String::new(), |mut x, y| ->String{x
+    //     .push_str(&*y.to_string());
+    // x.push_str(", ");
+    //     x});
+    //
+    // println!("{}", answer);
 
-    let found:Vec<i128> = found.iter().map(|x|->i128{*x}).collect();
-    let answer = found.iter().fold(String::new(), |mut x, y| ->String{x
-        .push_str(&*y.to_string());
-    x.push_str(", ");
-        x});
-
-    println!("{}", answer);
     Ok(found.len())
 }
 
