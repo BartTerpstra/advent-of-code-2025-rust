@@ -14,8 +14,19 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
+const PI_ITEM_NUMBER: i32 = 2026;
+
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     // TODO: Implement part 1
+
+    //remember your rewrite rules kids.
+    //acc + x, x + acc
+    //-(acc-y), y-acc
+
+    //opt 1: just use i64 and evaluate eagerly and naively see what happen.
+    //opt 2: keep the digits loose and cancel out and lazy evaluate.
+
+
     Ok(0)
 }
 
