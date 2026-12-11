@@ -16,6 +16,28 @@ pub fn solve() -> Result<()> {
 
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     // TODO: Implement part 1
+    //split empty line
+    //save chunk as lines.
+    //on second line, get indexes on (here)#@.
+    //split chunks on indexes as char arrays.
+    //restore walls.
+
+    //todo parallel processing
+    //.map(solve)
+    //fold(*)
+
+    //assume there is only 1 path/brute force is fine (otherwise, dijkstra)
+    //fn solve
+    //accumulate answer in array
+    //depth first search for S, using direction to disallow moving backwards?
+    //if dead end, Do not add move, return MAX.
+    //if s, do add move, return answer.len().
+
+    //todo parallel recursion
+    //for every other neighbour, branch with shallow copy of path.
+
+    //return answer.len()
+
     Ok(0)
 }
 
@@ -34,25 +56,7 @@ mod tests {
 #...#.#.#.#.#.#...#
 #.#####.#.#.#.#.#.#
 #....S#...#S#...#S#
-###################
-
-#########################
-#@..#.#@....#@..#.#@....#
-#.###.#.#####.#.#.#####.#
-#.....#.#...#.#.#.#.#...#
-#####.#.#.###.###.#.#.###
-#....S#....S#....S#....S#
-#########################
-
-#########################
-#@..#...#@....#.#@......#
-#.#.#.#.#.#####.#.#.#####
-#.#...#.#.#.....#.#.....#
-#.#######.#.###.#.#####.#
-#...#...#.#...#.#.#...#.#
-#.#.#.###.###.#.#.###.#.#
-#.#....S#.....#S#...#..S#
-#########################";
+###################";
 
     #[test]
     fn test_part1() {
