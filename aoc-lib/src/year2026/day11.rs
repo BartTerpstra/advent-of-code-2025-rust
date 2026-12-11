@@ -17,6 +17,7 @@ pub fn solve() -> Result<()> {
 
 const PI_ITEM_NUMBER: u16 = 2026;
 
+#[derive(Debug)]
 struct Rule{
     subtract:bool,
     value:i128,
@@ -30,13 +31,13 @@ fn as_rules(input: &str) -> Vec<Rule> {
     let lines = input.trim().lines();
     for line in lines {
         //trim acc = , then split on space
-        let words: Vec<&str> = line[0..=6].split(" ").collect();
+        let words: Vec<&str> = line[6..].split(" ").collect();
         let subtract = words[1] == "-";
 
         let value = if subtract {
-            i128::from_str(words[2]).unwrap()
-        } else {
             i128::from_str(words[0]).unwrap()
+        } else {
+            i128::from_str(words[2]).unwrap()
         };
 
         let is_conditional = words.len() > 3;
@@ -68,13 +69,31 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
 
     //opt 1: just use i128 and evaluate eagerly and naively see what happen.
     let mut acc:i128  = PI_ITEM_NUMBER as i128;
+
     let rules = as_rules(_input);
+    for rule in rules {
+        if rule.is_conditional{
+            if rule.acc_greater_than{
+                if !(acc > rule.gate){
+                    continue;
+                }
+            }else{
+                if !(acc < rule.gate){
+                    continue;
+                }
+            }
+        }
 
-
+        if rule.subtract{
+            acc = rule.value - acc;
+        }else{
+            acc+=rule.value;
+        }
+    }
     //opt 2: keep the digits loose and cancel out and lazy evaluate.
 
 
-    Ok(0)
+    Ok(acc)
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
