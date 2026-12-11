@@ -343,8 +343,15 @@ fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     while true{
         let step = step(&circuitboard, came_from, current);
         current = (step.1,step.2);
+        //if current is .
+            //init area
+            //find contigious
+            //load as solvable area?
+            //save as solutions.
+       // else
+            //step
 
-        //if current == root && total_available_area == length {break}
+            break;
     }
 
     //price
