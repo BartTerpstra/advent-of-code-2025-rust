@@ -23,10 +23,10 @@ const PI_ITEM_NUMBER: u16 = 2026;
 #[derive(Debug)]
 struct Rule{
     subtract:bool,
-    value:i128,
+    value:i64,
     is_conditional:bool,
     acc_greater_than:bool,
-    gate:i128,
+    gate:i64,
 }
 
 fn as_rules(input: &str) -> Vec<Rule> {
@@ -38,15 +38,15 @@ fn as_rules(input: &str) -> Vec<Rule> {
         let subtract = words[1] == "-";
 
         let value = if subtract {
-            i128::from_str(words[0]).unwrap()
+            i64::from_str(words[0]).unwrap()
         } else {
-            i128::from_str(words[2]).unwrap()
+            i64::from_str(words[2]).unwrap()
         };
 
         let is_conditional = words.len() > 3;
         //OOOOOH, this is very nice.
         let (acc_greater_than, gate) = if is_conditional {
-            (words[5] == ">", i128::from_str(words[6]).unwrap())
+            (words[5] == ">", i64::from_str(words[6]).unwrap())
         } else {
             (false, 0)
         };
@@ -68,9 +68,9 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     //acc + x, x + acc
     //-(acc-y), y-acc
 
-    //opt 1: just use i128 and evaluate eagerly and naively see what happen.
+    //opt 1: just use i64 and evaluate eagerly and naively see what happen.
     //works
-    let mut acc:i128  = PI_ITEM_NUMBER as i128;
+    let mut acc:i64  = PI_ITEM_NUMBER as i64;
 
     let rules = as_rules(_input);
     for rule in rules {
@@ -98,9 +98,9 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     Ok(acc)
 }
 
-fn solve_reverse(index:usize, rules: &mut Vec<Rule>, open_paths:Vec<i128>) ->HashSet<i128>{
+fn solve_reverse(index:usize, rules: &mut Vec<Rule>, open_paths:Vec<i64>) ->HashSet<i64>{
     if rules.is_empty(){
-        return open_paths.iter().map(|x|->i128{*x}).collect()
+        return open_paths.iter().map(|x|->i64{*x}).collect()
     }
     //run in reverse:
     //if simple, just do inverse operation.
@@ -174,7 +174,7 @@ fn solve_reverse(index:usize, rules: &mut Vec<Rule>, open_paths:Vec<i128>) ->Has
         //todo check for ranges of numbers or clusters instead, splitting clusters where needed.
     }
     if index % 10 == 0{
-        // let newpaths:Vec<i128>= newpaths.iter().map(|x|->i128{*x}).collect();
+        // let newpaths:Vec<i64>= newpaths.iter().map(|x|->i64{*x}).collect();
         println!("size:{}",newpaths.len());
         solve_reverse(index+1,rules,newpaths)
     }else{
@@ -183,14 +183,14 @@ fn solve_reverse(index:usize, rules: &mut Vec<Rule>, open_paths:Vec<i128>) ->Has
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    let target:i128  = PI_ITEM_NUMBER as i128;
+    let target:i64  = PI_ITEM_NUMBER as i64;
 
     let mut rules = as_rules(_input);
     let open_paths = vec![target];
     let mut found = solve_reverse(0, &mut rules, open_paths);
     //let answer = solve_reverse_numeric(0,target,&rules);
 
-    // let found:Vec<i128> = found.iter().map(|x|->i128{*x}).collect();
+    // let found:Vec<i64> = found.iter().map(|x|->i64{*x}).collect();
     // let answer = found.iter().fold(String::new(), |mut x, y| ->String{x
     //     .push_str(&*y.to_string());
     // x.push_str(", ");
