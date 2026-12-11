@@ -105,7 +105,6 @@ fn solve_reverse(index:usize, acc:i128, rules: &Vec<Rule>) ->HashSet<i128>{
         println!("found:{}",acc);
         return result;
     }
-    println!("step: {}", acc);
     //run in reverse:
     //if simple, just do inverse operation.
     //if conditional, branch
@@ -135,12 +134,16 @@ fn solve_reverse(index:usize, acc:i128, rules: &Vec<Rule>) ->HashSet<i128>{
     let rule = &rules[index];
     let nextdex = index+1;
 
+    //todo currently bugged, 50% too many rules. one of them has a diff of 534
     //apply rule
     let y = if rule.subtract {
         rule.value - acc
     } else {
         acc - rule.value
     };
+
+    let diff =i128::abs_diff(y,acc);
+    println!("acc: {}, rule.value:{}, applied:{}, diff: {}",acc,rule.value,y,diff);
 
     //if ambiguous whether rule was executed, calculate line only when legal
     //if unconditional, execute
