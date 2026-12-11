@@ -1,5 +1,6 @@
+use std::arch::x86_64::_mm256_mask_expandloadu_epi16;
 use std::collections::HashSet;
-use std::hash::Hasher;
+use std::hash::{Hash, Hasher};
 use std::str::FromStr;
 use crate::utils;
 use anyhow::Result;
@@ -63,8 +64,6 @@ fn as_rules(input: &str) -> Vec<Rule> {
 }
 
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 1
-
     //remember your rewrite rules kids.
     //acc + x, x + acc
     //-(acc-y), y-acc
@@ -99,20 +98,80 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     Ok(acc)
 }
 
-fn solve_reverse(rules: &Vec<Rule>)->HashSet<i128>{
-    let mut found:HashSet<i128> = HashSet::with_capacity(40);
+fn solve_reverse(index:usize, acc:i128, rules: &Vec<Rule>) ->HashSet<i128>{
+    if index >= rules.len(){
+        let mut result = HashSet::new();
+        result.insert(acc);
+        println!("found:{}",acc);
+        return result;
+    }
+    println!("step: {}", acc);
+    //run in reverse:
+    //if simple, just do inverse operation.
+    //if conditional, branch
 
-    found
+    //acc = 3666 - acc
+    //x = 3666 - y
+    //0 = 3666 - y - x
+    //y = 3666 - x
+
+    // acc = acc + -49
+    // x = y + c
+    // 0 = y + c - x
+    // -y = c - x
+    // y = -(c - x)
+    //assert rule -(acc-y) == y-acc
+    // y = x - c
+
+    //acc = 2673 - acc if acc > 1336
+    //x = (rule()) if y > 1336
+    //if x is smaller, x (because nothing changed) && apply rule, if the outcome is greater, continue, else return
+    //if x is greater, apply rule, if the outcome is greater, continue, else return
+
+    //acc = (rule) if y < 1589
+    //if x is greater, x (because nothing changed) && apply rule, if the outcome is smaller, continue, else return
+    //if x is smaller, apply rule, if the outcome is smaller, continue, else return
+
+    let rule = &rules[index];
+    let nextdex = index+1;
+
+    //apply rule
+    let y = if rule.subtract {
+        rule.value - acc
+    } else {
+        acc - rule.value
+    };
+
+    //if ambiguous whether rule was executed, calculate line only when legal
+    //if unconditional, execute
+    let mut next: HashSet<i128> = if rule.is_conditional {
+        //x = (rule()) if y > 1336
+        //if x is smaller, found=skip rule, union conditional apply x on y fulfilling condition
+        if rule.acc_greater_than && y > rule.gate || !rule.acc_greater_than && y < rule.gate {
+            solve_reverse(nextdex, y, rules)
+        } else {
+            HashSet::<i128>::new()
+        }
+    } else {
+        solve_reverse(nextdex, y, rules)
+    };
+
+    //if acc does not meet the rule, we can also have gotten here by not executing the current rule, so branch
+    //if not greater than when it should be greater OR not smaller when it should be smaller
+    return if !acc > rule.gate && rule.acc_greater_than || !acc < rule.gate && !rule.acc_greater_than {
+        let union: HashSet<i128> = next.union(&solve_reverse(nextdex, acc, rules)).map(|x| -> i128{ *x }).collect();
+        union
+    } else {
+        next
+    };
 }
 
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
     let target:i128  = PI_ITEM_NUMBER as i128;
 
-    let rules = as_rules(_input);
-    //run in reverse:
-    //if simple, just do inverse operation.
-    //if conditional, branch
-    let mut found:HashSet<i128> = solve_reverse(&rules);
+    let mut rules = as_rules(_input);
+    rules.reverse();
+    let mut found:HashSet<i128> = solve_reverse(0,target,&rules);
 
 
     let found:Vec<i128> = found.iter().map(|x|->i128{*x}).collect();
