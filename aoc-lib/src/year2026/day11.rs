@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+use std::hash::Hasher;
 use std::str::FromStr;
 use crate::utils;
 use anyhow::Result;
@@ -97,9 +99,30 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     Ok(acc)
 }
 
+fn solve_reverse(rules: &Vec<Rule>)->HashSet<i128>{
+    let mut found:HashSet<i128> = HashSet::with_capacity(40);
+
+    found
+}
+
 fn solve_part2(_input: &str) -> Result<impl std::fmt::Display> {
-    // TODO: Implement part 2
-    Ok(0)
+    let target:i128  = PI_ITEM_NUMBER as i128;
+
+    let rules = as_rules(_input);
+    //run in reverse:
+    //if simple, just do inverse operation.
+    //if conditional, branch
+    let mut found:HashSet<i128> = solve_reverse(&rules);
+
+
+    let found:Vec<i128> = found.iter().map(|x|->i128{*x}).collect();
+    let answer = found.iter().fold(String::new(), |mut x, y| ->String{x
+        .push_str(&*y.to_string());
+    x.push_str(", ");
+        x});
+
+    println!("{}", answer);
+    Ok(found.len())
 }
 
 #[cfg(test)]
@@ -128,6 +151,6 @@ acc = acc + -359";
     #[test]
     fn test_part2() {
         let result = solve_part2(EXAMPLE).unwrap();
-        assert_eq!(result.to_string(), "0");
+        assert_eq!(result.to_string(), "40");
     }
 }
