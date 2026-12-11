@@ -1,3 +1,4 @@
+use std::str::FromStr;
 use crate::utils;
 use anyhow::Result;
 
@@ -14,7 +15,49 @@ pub fn solve() -> Result<()> {
     Ok(())
 }
 
-const PI_ITEM_NUMBER: i32 = 2026;
+const PI_ITEM_NUMBER: u16 = 2026;
+
+struct Rule{
+    subtract:bool,
+    value:i128,
+    is_conditional:bool,
+    acc_greater_than:bool,
+    gate:i128,
+}
+
+fn as_rules(input: &str) -> Vec<Rule> {
+    let mut answer = Vec::with_capacity(input.len() / 24);
+    let lines = input.trim().lines();
+    for line in lines {
+        //trim acc = , then split on space
+        let words: Vec<&str> = line[0..=6].split(" ").collect();
+        let subtract = words[1] == "-";
+
+        let value = if subtract {
+            i128::from_str(words[2]).unwrap()
+        } else {
+            i128::from_str(words[0]).unwrap()
+        };
+
+        let is_conditional = words.len() > 3;
+        //OOOOOH, this is very nice.
+        let (acc_greater_than, gate) = if is_conditional {
+            (words[5] == ">", i128::from_str(words[6]).unwrap())
+        } else {
+            (false, 0)
+        };
+
+        answer.push(Rule {
+            subtract,
+            value,
+            is_conditional,
+            acc_greater_than,
+            gate,
+        })
+    }
+
+    answer
+}
 
 fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     // TODO: Implement part 1
@@ -23,7 +66,11 @@ fn solve_part1(_input: &str) -> Result<impl std::fmt::Display> {
     //acc + x, x + acc
     //-(acc-y), y-acc
 
-    //opt 1: just use i64 and evaluate eagerly and naively see what happen.
+    //opt 1: just use i128 and evaluate eagerly and naively see what happen.
+    let mut acc:i128  = PI_ITEM_NUMBER as i128;
+    let rules = as_rules(_input);
+
+
     //opt 2: keep the digits loose and cancel out and lazy evaluate.
 
 
